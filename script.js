@@ -1,10 +1,9 @@
-const playerCards = [...document.querySelectorAll(".player-card")];
 const colorColumns = [...document.querySelectorAll(".color-heading")];
 const scoreRows = document.querySelector("#score-rows");
-const gameStatus = document.querySelector("#game-status");
 const resetButton = document.querySelector("#reset-button");
 const routeLengths = [1, 2, 3, 4, 6, 8];
 const routePointsByLength = [0, 1, 2, 4, 7, 10, 15, 18, 21];
+let gameStatus;
 
 function createCell(tag, text, className) {
   const cell = document.createElement(tag);
@@ -47,8 +46,16 @@ function appendSummaryRow(title, outputClass) {
   row.className = "summary-row";
   const heading = createCell("th", title);
   heading.scope = "row";
-  row.append(heading);
 
+  if (title === "Summary") {
+    gameStatus = document.createElement("small");
+    gameStatus.id = "game-status";
+    gameStatus.setAttribute("aria-live", "polite");
+    gameStatus.textContent = "Ready to play";
+    heading.append(gameStatus);
+  }
+
+  row.append(heading);
   colorColumns.forEach((column) => {
     const cell = document.createElement("td");
     cell.colSpan = 2;
@@ -60,9 +67,29 @@ function appendSummaryRow(title, outputClass) {
   scoreRows.append(row);
 }
 
+function appendSingleInputRow(title, inputClass, ariaLabel, note = "") {
+  const row = document.createElement("tr");
+  const heading = createCell("th", title);
+  heading.scope = "row";
+  if (note) {
+    const hint = document.createElement("small");
+    hint.textContent = note;
+    heading.append(hint);
+  }
+  row.append(heading);
+
+  colorColumns.forEach((column) => {
+    const cell = document.createElement("td");
+    const color = column.dataset.color;
+    cell.colSpan = 2;
+    cell.append(createScoreInput(inputClass, color, `${color} ${ariaLabel}`));
+    row.append(cell);
+  });
+  scoreRows.append(row);
+}
+
 function buildScoreRows() {
   appendSectionHeading("Route Length");
-
   routeLengths.forEach((length) => {
     const row = document.createElement("tr");
     const heading = document.createElement("th");
@@ -85,13 +112,11 @@ function buildScoreRows() {
       cell.append(input);
       row.append(cell);
     });
-
     scoreRows.append(row);
   });
-
   appendSummaryRow("Route Length", "route-summary-value");
-  appendSectionHeading("Routes");
 
+  appendSectionHeading("Routes");
   const subheader = document.createElement("tr");
   subheader.className = "route-subheader";
   subheader.append(document.createElement("th"));
@@ -101,44 +126,28 @@ function buildScoreRows() {
   scoreRows.append(subheader);
 
   for (let ticketNumber = 1; ticketNumber <= 6; ticketNumber += 1) {
-    const ticketsRow = document.createElement("tr");
-    const ticketsHeading = createCell("th", `Destination ticket ${ticketNumber}`);
-    ticketsHeading.scope = "row";
-    ticketsRow.append(ticketsHeading);
+    const row = document.createElement("tr");
+    const heading = createCell("th", `Destination ticket ${ticketNumber}`);
+    heading.scope = "row";
+    row.append(heading);
     colorColumns.forEach((column) => {
       const color = column.dataset.color;
       ["completed", "incomplete"].forEach((status) => {
         const cell = document.createElement("td");
-        const title = `${color} destination ticket ${ticketNumber}: ${status}`;
-        cell.append(createScoreInput("ticket-points", color, title, { ticketStatus: status }));
-        ticketsRow.append(cell);
+        const label = `${color} destination ticket ${ticketNumber}: ${status}`;
+        cell.append(createScoreInput("ticket-points", color, label, { ticketStatus: status }));
+        row.append(cell);
       });
     });
-    scoreRows.append(ticketsRow);
+    scoreRows.append(row);
   }
-
   appendSummaryRow("Routes", "ticket-summary-value");
 
   appendSectionHeading("Stations");
-  const stationsRow = document.createElement("tr");
-  const stationsHeading = createCell("th", "Unused stations");
-  const stationPointsNote = document.createElement("small");
-  stationPointsNote.textContent = "4 points each";
-  stationsHeading.scope = "row";
-  stationsHeading.append(stationPointsNote);
-  stationsRow.append(stationsHeading);
-  colorColumns.forEach((column) => {
-    const cell = document.createElement("td");
-    const color = column.dataset.color;
-    cell.colSpan = 2;
-    cell.append(createScoreInput("station-count", color, `${color} unused stations`));
-    stationsRow.append(cell);
-  });
-  scoreRows.append(stationsRow);
-
+  appendSingleInputRow("Unused stations", "station-count", "unused stations", "4 points each");
   appendSummaryRow("Stations", "station-summary-value");
 
-  appendSectionHeading("Europejski Ekspres");
+  appendSectionHeading("European Express");
   const expressRow = document.createElement("tr");
   const expressHeading = createCell("th", "10-point bonus");
   expressHeading.scope = "row";
@@ -154,52 +163,34 @@ function buildScoreRows() {
   expressHeading.append(noneLabel);
   expressRow.append(expressHeading);
 
-  colorColumns.forEach((column, index) => {
+  colorColumns.forEach((column) => {
     const cell = document.createElement("td");
+    const color = column.dataset.color;
+    const name = column.querySelector(".color-name").value.trim() || "player";
+    const label = document.createElement("label");
+    const choice = document.createElement("input");
     cell.colSpan = 2;
-    if (index < playerCards.length) {
-      const color = column.dataset.color;
-      const playerName = column.querySelector(".color-name").value || `Player ${index + 1}`;
-      const label = document.createElement("label");
-      const choice = document.createElement("input");
-      label.className = "express-choice-label";
-      choice.type = "radio";
-      choice.name = "european-express";
-      choice.value = color;
-      choice.className = "express-choice";
-      choice.setAttribute("aria-label", `Give the 10-point Europejski Ekspres bonus to ${playerName}`);
-      label.append(choice, document.createTextNode("+10"));
-      cell.append(label);
-    } else {
-      cell.textContent = "Not in play";
-      cell.className = "not-in-play";
-    }
+    label.className = "express-choice-label";
+    choice.type = "radio";
+    choice.name = "european-express";
+    choice.value = color;
+    choice.className = "express-choice";
+    choice.setAttribute("aria-label", `Give the 10-point European Express bonus to ${name}`);
+    label.append(choice, document.createTextNode("+10"));
+    cell.append(label);
     expressRow.append(cell);
   });
   scoreRows.append(expressRow);
-  appendSummaryRow("Europejski Ekspres", "express-summary-value");
-}
+  appendSummaryRow("European Express", "express-summary-value");
 
-function readBonusScore(card) {
-  const input = card.querySelector('[data-score="bonus"]');
-  return Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : 0;
+  appendSummaryRow("Summary", "player-summary-value");
 }
 
 function updateScores() {
-  const routeScores = Array(playerCards.length).fill(0);
-  const ticketScores = Array(playerCards.length).fill(0);
-  const stationScores = Array(playerCards.length).fill(0);
-  const expressScores = Array(playerCards.length).fill(0);
+  const totals = [];
   const expressColor = scoreRows.querySelector('input[name="european-express"]:checked')?.value;
-  const expressColorIndex = colorColumns.findIndex((column) => column.dataset.color === expressColor);
 
-  colorColumns.slice(0, playerCards.length).forEach((column, index) => {
-    const playerName = column.querySelector(".color-name").value.trim() || `Player ${index + 1}`;
-    const choice = scoreRows.querySelector(`.express-choice[value="${column.dataset.color}"]`);
-    choice.setAttribute("aria-label", `Give the 10-point Europejski Ekspres bonus to ${playerName}`);
-  });
-
-  colorColumns.forEach((column, colorIndex) => {
+  colorColumns.forEach((column, index) => {
     const color = column.dataset.color;
     const routePoints = [...scoreRows.querySelectorAll(`.route-count[data-color="${color}"]`)].reduce((total, input) => {
       const count = input.valueAsNumber;
@@ -217,62 +208,38 @@ function updateScores() {
       const count = input.valueAsNumber;
       return total + (Number.isFinite(count) ? Math.max(0, count) * 4 : 0);
     }, 0);
+    const expressPoints = expressColor === color ? 10 : 0;
+    const totalPoints = routePoints + ticketPoints + stationPoints + expressPoints;
 
     scoreRows.querySelector(`.route-summary-value[data-color="${color}"]`).textContent = routePoints;
     scoreRows.querySelector(`.ticket-summary-value[data-color="${color}"]`).textContent = ticketPoints;
     scoreRows.querySelector(`.station-summary-value[data-color="${color}"]`).textContent = stationPoints;
-    const expressPoints = expressColorIndex === colorIndex ? 10 : 0;
     scoreRows.querySelector(`.express-summary-value[data-color="${color}"]`).textContent = expressPoints;
-    if (colorIndex < playerCards.length) {
-      routeScores[colorIndex] = routePoints;
-      ticketScores[colorIndex] = ticketPoints;
-      stationScores[colorIndex] = stationPoints;
-      expressScores[colorIndex] = expressPoints;
-    }
+    scoreRows.querySelector(`.player-summary-value[data-color="${color}"]`).textContent = totalPoints;
+    totals.push(totalPoints);
+
+    const playerName = column.querySelector(".color-name").value.trim() || `Player ${index + 1}`;
+    const expressChoice = scoreRows.querySelector(`.express-choice[value="${color}"]`);
+    expressChoice.setAttribute("aria-label", `Give the 10-point European Express bonus to ${playerName}`);
   });
 
-  const scores = playerCards.map((card, index) => {
-    card.querySelector(".route-score").textContent = routeScores[index];
-    card.querySelector(".ticket-score").textContent = ticketScores[index];
-    card.querySelector(".station-score").textContent = stationScores[index];
-    card.querySelector(".express-score").textContent = expressScores[index];
-    return routeScores[index] + ticketScores[index] + stationScores[index] + expressScores[index] + readBonusScore(card);
-  });
-  const highestScore = Math.max(...scores);
-  const leaders = scores.filter((score) => score === highestScore).length;
-  const gameHasScores = scores.some((score) => score !== 0);
+  const maxScore = Math.max(...totals);
+  const leaders = totals
+    .map((score, index) => ({ score, name: colorColumns[index].querySelector(".color-name").value.trim() || `Player ${index + 1}` }))
+    .filter((player) => player.score === maxScore);
 
-  playerCards.forEach((card, index) => {
-    const name = card.querySelector(".player-name").value.trim() || `Player ${index + 1}`;
-    const total = card.querySelector(".total");
-    const badge = card.querySelector(".winner-badge");
-    const isLeading = gameHasScores && scores[index] === highestScore;
-
-    total.textContent = scores[index];
-    total.setAttribute("aria-label", `${name} total score: ${scores[index]}`);
-    badge.hidden = !isLeading;
-    card.classList.toggle("is-leading", isLeading);
-  });
-
-  if (!gameHasScores) {
+  if (maxScore === 0) {
     gameStatus.textContent = "Ready to play";
-  } else if (leaders > 1) {
-    gameStatus.textContent = "It's a tie for the lead";
+  } else if (leaders.length > 1) {
+    gameStatus.textContent = `Tie: ${leaders.map((player) => player.name).join(", ")}`;
   } else {
-    const leaderIndex = scores.indexOf(highestScore);
-    const leaderName = playerCards[leaderIndex].querySelector(".player-name").value.trim() || `Player ${leaderIndex + 1}`;
-    gameStatus.textContent = `${leaderName} is in the lead`;
+    gameStatus.textContent = `${leaders[0].name} is leading`;
   }
 }
 
 function resetGame() {
-  playerCards.forEach((card, index) => {
-    card.querySelector(".player-name").value = `Player ${index + 1}`;
-    card.querySelector('[data-score="bonus"]').value = "0";
-  });
   colorColumns.forEach((column, index) => {
-    const nameInput = column.querySelector(".color-name");
-    nameInput.value = playerCards[index] ? `Player ${index + 1}` : "";
+    column.querySelector(".color-name").value = `Player ${index + 1}`;
   });
   scoreRows.querySelectorAll(".route-count, .ticket-points, .station-count").forEach((input) => {
     input.value = "0";
@@ -281,37 +248,12 @@ function resetGame() {
   updateScores();
 }
 
-function syncPlayerName(index, name) {
-  if (colorColumns[index]) {
-    colorColumns[index].querySelector(".color-name").value = name;
-  }
-}
-
 buildScoreRows();
-
-colorColumns.forEach((column, index) => {
-  const nameInput = column.querySelector(".color-name");
-  const playerNameInput = playerCards[index]?.querySelector(".player-name");
-  if (playerNameInput) {
-    nameInput.value = playerNameInput.value;
-  }
-  nameInput.addEventListener("input", () => {
-    if (playerNameInput) {
-      playerNameInput.value = nameInput.value;
-    }
-    updateScores();
-  });
+colorColumns.forEach((column) => {
+  column.querySelector(".color-name").addEventListener("input", updateScores);
 });
 
-playerCards.forEach((card, index) => {
-  card.addEventListener("input", (event) => {
-    if (event.target.matches(".player-name")) {
-      syncPlayerName(index, event.target.value);
-    }
-    updateScores();
-  });
-});
-
+gameStatus = document.querySelector("#game-status");
 scoreRows.addEventListener("input", updateScores);
 scoreRows.addEventListener("change", updateScores);
 resetButton.addEventListener("click", resetGame);
