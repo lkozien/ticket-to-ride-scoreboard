@@ -505,6 +505,10 @@ h1 span {
   color: #a54b3e;
 }
 
+.route-table .add-ticket-row td {
+  padding: 9px 5px;
+}
+
 .express-choice-label {
   display: inline-flex;
   align-items: center;
@@ -702,6 +706,10 @@ h1 span {
   .route-table .route-subheader th {
     font-size: 0.48rem;
     overflow-wrap: anywhere;
+  }
+
+  .route-table .add-ticket-row td {
+    padding: 5px 2px;
   }
 
   .express-choice-label {

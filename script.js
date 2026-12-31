@@ -23,6 +23,8 @@ const translations = {
     setupIntro: "Zaznacz kolory graczy i wpisz ich imiona. Wybierz co najmniej dwóch graczy.",
     setupError: "Wybierz co najmniej dwóch graczy.",
     startGame: "Rozpocznij grę",
+    addTicket: "+",
+    addTicketLabel: "Dodaj nowy bilet",
     languageSelector: "Wybór języka",
     routeEyebrow: "PUNKTACJA TRAS",
     routeTitle: "Trasy według koloru pociągu",
@@ -79,6 +81,8 @@ const translations = {
     setupIntro: "Select each player's color and enter their name. Choose at least two players.",
     setupError: "Choose at least two players.",
     startGame: "Start game",
+    addTicket: "+",
+    addTicketLabel: "Add ticket",
     languageSelector: "Choose language",
     routeEyebrow: "ROUTE SCORECARD",
     routeTitle: "Routes by train color",
@@ -127,6 +131,8 @@ const translations = {
 let currentLanguage = "pl";
 let gameStatus;
 let gameStarted = false;
+let ticketAddRow;
+let ticketRowCount = 0;
 
 function translate(key, values = {}) {
   return translations[currentLanguage][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
@@ -360,6 +366,37 @@ function appendSingleInputRow(titleKey, inputClass, ariaKey, noteKey = "") {
   scoreRows.append(row);
 }
 
+function createDestinationTicketRow(ticketNumber) {
+  const row = document.createElement("tr");
+  row.className = "destination-ticket-row";
+  const heading = createTranslatedCell("th", "destinationTicket");
+  heading.dataset.number = ticketNumber;
+  heading.textContent = translate("destinationTicket", { number: ticketNumber });
+  heading.scope = "row";
+  row.append(heading);
+
+  colorColumns.forEach((column) => {
+    const color = column.dataset.color;
+    ["completed", "incomplete"].forEach((status) => {
+      const cell = document.createElement("td");
+      cell.append(createScoreInput("ticket-points", color, "ticketInput", {
+        ticketNumber: String(ticketNumber),
+        ticketStatus: status
+      }));
+      row.append(cell);
+    });
+  });
+  return row;
+}
+
+function addDestinationTicket(updateScore = true) {
+  ticketRowCount += 1;
+  scoreRows.insertBefore(createDestinationTicketRow(ticketRowCount), ticketAddRow);
+  if (updateScore) {
+    updateScores();
+  }
+}
+
 function buildScoreRows() {
   appendSectionHeading("routeLengthSection");
   routeLengths.forEach((length) => {
@@ -399,25 +436,23 @@ function buildScoreRows() {
   });
   scoreRows.append(subheader);
 
-  for (let ticketNumber = 1; ticketNumber <= 6; ticketNumber += 1) {
-    const row = document.createElement("tr");
-    const heading = createTranslatedCell("th", "destinationTicket");
-    heading.dataset.number = ticketNumber;
-    heading.scope = "row";
-    row.append(heading);
-    colorColumns.forEach((column) => {
-      const color = column.dataset.color;
-      ["completed", "incomplete"].forEach((status) => {
-        const cell = document.createElement("td");
-        cell.append(createScoreInput("ticket-points", color, "ticketInput", {
-          ticketNumber: String(ticketNumber),
-          ticketStatus: status
-        }));
-        row.append(cell);
-      });
-    });
-    scoreRows.append(row);
-  }
+  ticketRowCount = 0;
+  ticketAddRow = document.createElement("tr");
+  ticketAddRow.className = "add-ticket-row";
+  const ticketButtonCell = document.createElement("td");
+  ticketButtonCell.colSpan = 1 + colorColumns.length * 2;
+  const ticketButton = document.createElement("button");
+  ticketButton.type = "button";
+  ticketButton.className = "reset-button";
+  ticketButton.dataset.i18n = "addTicket";
+  ticketButton.dataset.i18nAriaLabel = "addTicketLabel";
+  ticketButton.textContent = translate("addTicket");
+  ticketButton.setAttribute("aria-label", translate("addTicketLabel"));
+  ticketButton.addEventListener("click", () => addDestinationTicket());
+  ticketButtonCell.append(ticketButton);
+  ticketAddRow.append(ticketButtonCell);
+  scoreRows.append(ticketAddRow);
+  addDestinationTicket(false);
   appendSummaryRow("routesSummary", "ticket-summary-value");
 
   appendSectionHeading("stationsSection");
@@ -577,6 +612,9 @@ function resetGame() {
     const index = allColorColumns.indexOf(column);
     column.querySelector(".color-name").value = translate("playerDefault", { number: index + 1 });
   });
+  scoreRows.querySelectorAll(".destination-ticket-row").forEach((row) => row.remove());
+  ticketRowCount = 0;
+  addDestinationTicket(false);
   scoreRows.querySelectorAll(".route-count, .ticket-points, .station-count").forEach((input) => {
     input.value = "0";
   });
