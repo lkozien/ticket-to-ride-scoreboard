@@ -301,7 +301,9 @@ h1 span {
 }
 
 .route-table .route-summary-value,
-.route-table .ticket-summary-value {
+.route-table .ticket-summary-value,
+.route-table .station-summary-value,
+.route-table .express-summary-value {
   color: var(--red);
   font-size: 0.88rem;
   text-align: center;
@@ -317,7 +319,31 @@ h1 span {
   color: #a54b3e;
 }
 
-.route-count {
+.express-choice-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #59615b;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.express-choice {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--red);
+}
+
+.not-in-play {
+  color: #898a83;
+  font-size: 0.7rem;
+}
+
+.route-count,
+.station-count {
   width: 48px;
   height: 32px;
   padding: 0 4px;
@@ -329,18 +355,22 @@ h1 span {
   text-align: center;
 }
 
-.route-count:focus {
+.route-count:focus,
+.station-count:focus {
   border-color: #c68470;
   outline: 2px solid rgb(182 86 64 / 13%);
 }
 
 .route-count::-webkit-inner-spin-button,
-.route-count::-webkit-outer-spin-button {
+.route-count::-webkit-outer-spin-button,
+.station-count::-webkit-inner-spin-button,
+.station-count::-webkit-outer-spin-button {
   margin: 0;
   appearance: none;
 }
 
-.route-count[type="number"] {
+.route-count[type="number"],
+.station-count[type="number"] {
   appearance: textfield;
 }
 
@@ -411,7 +441,7 @@ h1 span {
 
 .score-fields {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 

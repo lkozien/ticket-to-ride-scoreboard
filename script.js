@@ -100,22 +100,84 @@ function buildScoreRows() {
   });
   scoreRows.append(subheader);
 
-  const ticketsRow = document.createElement("tr");
-  const ticketsHeading = createCell("th", "Destination tickets");
-  ticketsHeading.scope = "row";
-  ticketsRow.append(ticketsHeading);
-  colorColumns.forEach((column) => {
-    const color = column.dataset.color;
-    ["completed", "incomplete"].forEach((status) => {
-      const cell = document.createElement("td");
-      const title = `${color} ${status} ticket points`;
-      cell.append(createScoreInput("ticket-points", color, title, { ticketStatus: status }));
-      ticketsRow.append(cell);
+  for (let ticketNumber = 1; ticketNumber <= 6; ticketNumber += 1) {
+    const ticketsRow = document.createElement("tr");
+    const ticketsHeading = createCell("th", `Destination ticket ${ticketNumber}`);
+    ticketsHeading.scope = "row";
+    ticketsRow.append(ticketsHeading);
+    colorColumns.forEach((column) => {
+      const color = column.dataset.color;
+      ["completed", "incomplete"].forEach((status) => {
+        const cell = document.createElement("td");
+        const title = `${color} destination ticket ${ticketNumber}: ${status}`;
+        cell.append(createScoreInput("ticket-points", color, title, { ticketStatus: status }));
+        ticketsRow.append(cell);
+      });
     });
-  });
-  scoreRows.append(ticketsRow);
+    scoreRows.append(ticketsRow);
+  }
 
   appendSummaryRow("Routes", "ticket-summary-value");
+
+  appendSectionHeading("Stations");
+  const stationsRow = document.createElement("tr");
+  const stationsHeading = createCell("th", "Unused stations");
+  const stationPointsNote = document.createElement("small");
+  stationPointsNote.textContent = "4 points each";
+  stationsHeading.scope = "row";
+  stationsHeading.append(stationPointsNote);
+  stationsRow.append(stationsHeading);
+  colorColumns.forEach((column) => {
+    const cell = document.createElement("td");
+    const color = column.dataset.color;
+    cell.colSpan = 2;
+    cell.append(createScoreInput("station-count", color, `${color} unused stations`));
+    stationsRow.append(cell);
+  });
+  scoreRows.append(stationsRow);
+
+  appendSummaryRow("Stations", "station-summary-value");
+
+  appendSectionHeading("Europejski Ekspres");
+  const expressRow = document.createElement("tr");
+  const expressHeading = createCell("th", "10-point bonus");
+  expressHeading.scope = "row";
+  const noneLabel = document.createElement("label");
+  noneLabel.className = "express-choice-label";
+  const noneChoice = document.createElement("input");
+  noneChoice.type = "radio";
+  noneChoice.name = "european-express";
+  noneChoice.value = "none";
+  noneChoice.checked = true;
+  noneChoice.className = "express-choice";
+  noneLabel.append(noneChoice, document.createTextNode("No player"));
+  expressHeading.append(noneLabel);
+  expressRow.append(expressHeading);
+
+  colorColumns.forEach((column, index) => {
+    const cell = document.createElement("td");
+    cell.colSpan = 2;
+    if (index < playerCards.length) {
+      const color = column.dataset.color;
+      const playerName = column.querySelector(".color-name").value || `Player ${index + 1}`;
+      const label = document.createElement("label");
+      const choice = document.createElement("input");
+      label.className = "express-choice-label";
+      choice.type = "radio";
+      choice.name = "european-express";
+      choice.value = color;
+      choice.className = "express-choice";
+      choice.setAttribute("aria-label", `Give the 10-point Europejski Ekspres bonus to ${playerName}`);
+      label.append(choice, document.createTextNode("+10"));
+      cell.append(label);
+    } else {
+      cell.textContent = "Not in play";
+      cell.className = "not-in-play";
+    }
+    expressRow.append(cell);
+  });
+  scoreRows.append(expressRow);
+  appendSummaryRow("Europejski Ekspres", "express-summary-value");
 }
 
 function readBonusScore(card) {
@@ -126,6 +188,16 @@ function readBonusScore(card) {
 function updateScores() {
   const routeScores = Array(playerCards.length).fill(0);
   const ticketScores = Array(playerCards.length).fill(0);
+  const stationScores = Array(playerCards.length).fill(0);
+  const expressScores = Array(playerCards.length).fill(0);
+  const expressColor = scoreRows.querySelector('input[name="european-express"]:checked')?.value;
+  const expressColorIndex = colorColumns.findIndex((column) => column.dataset.color === expressColor);
+
+  colorColumns.slice(0, playerCards.length).forEach((column, index) => {
+    const playerName = column.querySelector(".color-name").value.trim() || `Player ${index + 1}`;
+    const choice = scoreRows.querySelector(`.express-choice[value="${column.dataset.color}"]`);
+    choice.setAttribute("aria-label", `Give the 10-point Europejski Ekspres bonus to ${playerName}`);
+  });
 
   colorColumns.forEach((column, colorIndex) => {
     const color = column.dataset.color;
@@ -141,19 +213,30 @@ function updateScores() {
       }
       return total + (input.dataset.ticketStatus === "completed" ? Math.max(0, points) : -Math.max(0, points));
     }, 0);
+    const stationPoints = [...scoreRows.querySelectorAll(`.station-count[data-color="${color}"]`)].reduce((total, input) => {
+      const count = input.valueAsNumber;
+      return total + (Number.isFinite(count) ? Math.max(0, count) * 4 : 0);
+    }, 0);
 
     scoreRows.querySelector(`.route-summary-value[data-color="${color}"]`).textContent = routePoints;
     scoreRows.querySelector(`.ticket-summary-value[data-color="${color}"]`).textContent = ticketPoints;
+    scoreRows.querySelector(`.station-summary-value[data-color="${color}"]`).textContent = stationPoints;
+    const expressPoints = expressColorIndex === colorIndex ? 10 : 0;
+    scoreRows.querySelector(`.express-summary-value[data-color="${color}"]`).textContent = expressPoints;
     if (colorIndex < playerCards.length) {
       routeScores[colorIndex] = routePoints;
       ticketScores[colorIndex] = ticketPoints;
+      stationScores[colorIndex] = stationPoints;
+      expressScores[colorIndex] = expressPoints;
     }
   });
 
   const scores = playerCards.map((card, index) => {
     card.querySelector(".route-score").textContent = routeScores[index];
     card.querySelector(".ticket-score").textContent = ticketScores[index];
-    return routeScores[index] + ticketScores[index] + readBonusScore(card);
+    card.querySelector(".station-score").textContent = stationScores[index];
+    card.querySelector(".express-score").textContent = expressScores[index];
+    return routeScores[index] + ticketScores[index] + stationScores[index] + expressScores[index] + readBonusScore(card);
   });
   const highestScore = Math.max(...scores);
   const leaders = scores.filter((score) => score === highestScore).length;
@@ -191,9 +274,10 @@ function resetGame() {
     const nameInput = column.querySelector(".color-name");
     nameInput.value = playerCards[index] ? `Player ${index + 1}` : "";
   });
-  scoreRows.querySelectorAll(".route-count, .ticket-points").forEach((input) => {
+  scoreRows.querySelectorAll(".route-count, .ticket-points, .station-count").forEach((input) => {
     input.value = "0";
   });
+  scoreRows.querySelector('.express-choice[value="none"]').checked = true;
   updateScores();
 }
 
@@ -229,5 +313,6 @@ playerCards.forEach((card, index) => {
 });
 
 scoreRows.addEventListener("input", updateScores);
+scoreRows.addEventListener("change", updateScores);
 resetButton.addEventListener("click", resetGame);
 updateScores();
