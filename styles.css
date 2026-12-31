@@ -225,72 +225,6 @@ h1 span {
   outline: 2px solid rgb(182 86 64 / 13%);
 }
 
-.routes-section-heading {
-  margin: 18px 0 10px;
-}
-
-.routes-section-heading h3 {
-  margin: 0;
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 1.25rem;
-}
-
-.routes-section-heading p {
-  margin: 5px 0 0;
-  color: var(--muted);
-  font-size: 0.76rem;
-}
-
-.ticket-table {
-  width: 100%;
-  min-width: 1000px;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-.ticket-table th,
-.ticket-table td {
-  padding: 9px 8px;
-  border-right: 1px solid #eee9e0;
-}
-
-.ticket-table tr > :last-child {
-  border-right: 0;
-}
-
-.ticket-table thead th {
-  color: #3b413e;
-  background: #f8f5ee;
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-.ticket-table thead tr + tr th {
-  border-top: 1px solid var(--line);
-}
-
-.ticket-table thead tr:nth-child(2) th:nth-child(odd) {
-  color: #47734e;
-}
-
-.ticket-table thead tr:nth-child(2) th:nth-child(even) {
-  color: #a54b3e;
-}
-
-.ticket-table tbody th,
-.ticket-table tbody td {
-  border-top: 1px solid #eee9e0;
-}
-
-.ticket-table tbody th {
-  color: #505750;
-  font-size: 0.76rem;
-  text-align: left;
-  white-space: nowrap;
-}
-
 .ticket-points {
   width: 58px;
   height: 34px;
@@ -301,6 +235,14 @@ h1 span {
   background: #fff;
   font-size: 0.8rem;
   text-align: center;
+}
+
+.ticket-points[data-ticket-status="completed"] {
+  border-color: #c7d9c8;
+}
+
+.ticket-points[data-ticket-status="incomplete"] {
+  border-color: #e4c8c1;
 }
 
 .ticket-points:focus {
@@ -337,6 +279,42 @@ h1 span {
   color: #8a8b82;
   font-size: 0.62rem;
   font-weight: 500;
+}
+
+.route-table .section-row th,
+.route-table .section-row td {
+  border-top: 2px solid #dfd6c8;
+  background: #f2ede3;
+}
+
+.route-table .section-row th {
+  color: var(--red);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 0.95rem;
+}
+
+.route-table .summary-row th,
+.route-table .summary-row td {
+  border-top: 1px solid #dfd6c8;
+  background: #f8f5ee;
+  font-weight: 700;
+}
+
+.route-table .route-summary-value,
+.route-table .ticket-summary-value {
+  color: var(--red);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.route-table .route-subheader th {
+  color: #47734e;
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+.route-table .route-subheader th:nth-of-type(2n + 1) {
+  color: #a54b3e;
 }
 
 .route-count {
