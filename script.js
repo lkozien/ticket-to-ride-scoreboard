@@ -427,6 +427,25 @@ function updateScores() {
   });
 
   const maxScore = Math.max(...totals);
+  const ranking = totals
+    .map((score, index) => ({ score, index }))
+    .sort((first, second) => second.score - first.score);
+  let rank = 0;
+  let previousScore;
+  ranking.forEach(({ score, index }, position) => {
+    if (position === 0 || score !== previousScore) {
+      rank = position + 1;
+    }
+    const color = colorColumns[index].dataset.color;
+    const summaryCell = scoreRows.querySelector(`.player-summary-value[data-color="${color}"]`);
+    if (maxScore !== 0 && rank <= 3) {
+      summaryCell.dataset.rank = String(rank);
+    } else {
+      delete summaryCell.dataset.rank;
+    }
+    previousScore = score;
+  });
+
   const leaders = totals
     .map((score, index) => ({
       score,
