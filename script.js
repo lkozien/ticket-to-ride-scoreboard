@@ -1,9 +1,204 @@
 const colorColumns = [...document.querySelectorAll(".color-heading")];
 const scoreRows = document.querySelector("#score-rows");
 const resetButton = document.querySelector("#reset-button");
+const languageButtons = [...document.querySelectorAll(".language-button")];
 const routeLengths = [1, 2, 3, 4, 6, 8];
 const routePointsByLength = [0, 1, 2, 4, 7, 10, 15, 18, 21];
+const translations = {
+  pl: {
+    documentTitle: "Wsiąść do pociągu — Tablica wyników",
+    gameTitle: "Wsiąść do pociągu",
+    gameNight: "WIECZÓR GIER",
+    scoreboard: "Tablica wyników",
+    intro: "Śledź przebieg gry. Wpisuj punkty każdego gracza.",
+    resetGame: "Resetuj grę",
+    languageSelector: "Wybór języka",
+    routeEyebrow: "PUNKTACJA TRAS",
+    routeTitle: "Trasy według koloru pociągu",
+    routeIntro: "Prowadź punktację tras, biletów docelowych i dworców dla sześciu graczy.",
+    routeLengthHeader: "Długość trasy",
+    playerName: "Imię gracza",
+    colorYellow: "Żółty",
+    colorBlue: "Niebieski",
+    colorBlack: "Czarny",
+    colorRed: "Czerwony",
+    colorGreen: "Zielony",
+    colorPink: "Różowy",
+    routeLengthSection: "Długość trasy",
+    routeLengthSummary: "Długość trasy",
+    routesSection: "Trasy",
+    completed: "Ukończone",
+    incomplete: "Niezrealizowane",
+    destinationTicket: "Bilet docelowy {number}",
+    routesSummary: "Trasy",
+    stationsSection: "Dworce",
+    unusedStations: "Niewykorzystane dworce",
+    stationsEach: "4 pkt za każdy",
+    stationsSummary: "Dworce",
+    europeanExpressSection: "Europejski Ekspres",
+    expressBonus: "Bonus 10 pkt",
+    noPlayer: "Bez bonusu",
+    expressSummary: "Europejski Ekspres",
+    summary: "Podsumowanie",
+    statusReady: "Gotowi do gry",
+    statusTie: "Remis: {players}",
+    statusLeader: "{name} prowadzi",
+    routeLengthValue: "{count} {unit}",
+    trainSingular: "wagon",
+    trainFew: "wagony",
+    trainMany: "wagonów",
+    pointValue: "{points} pkt",
+    point: "punkt",
+    points: "punkty",
+    routeInput: "Trasa {color}, długość: {count} {unit}",
+    ticketInput: "{color}, bilet docelowy {number}: {status}",
+    stationInput: "Liczba niewykorzystanych dworców ({color})",
+    expressInput: "Przyznaj bonus Europejski Ekspres graczowi: {name}",
+    playerDefault: "Gracz {number}"
+  },
+  en: {
+    documentTitle: "Ticket to Ride Scoreboard",
+    gameTitle: "Ticket to Ride",
+    gameNight: "GAME NIGHT",
+    scoreboard: "Scoreboard",
+    intro: "Keep track of the journey. Add each player's points as you play.",
+    resetGame: "Reset game",
+    languageSelector: "Choose language",
+    routeEyebrow: "ROUTE SCORECARD",
+    routeTitle: "Routes by train color",
+    routeIntro: "Track route points, destination tickets and stations for all six players.",
+    routeLengthHeader: "Route length",
+    playerName: "Player name",
+    colorYellow: "Yellow",
+    colorBlue: "Blue",
+    colorBlack: "Black",
+    colorRed: "Red",
+    colorGreen: "Green",
+    colorPink: "Pink",
+    routeLengthSection: "Route Length",
+    routeLengthSummary: "Route Length",
+    routesSection: "Routes",
+    completed: "Completed",
+    incomplete: "Incomplete",
+    destinationTicket: "Destination ticket {number}",
+    routesSummary: "Routes",
+    stationsSection: "Stations",
+    unusedStations: "Unused stations",
+    stationsEach: "4 points each",
+    stationsSummary: "Stations",
+    europeanExpressSection: "European Express",
+    expressBonus: "10-point bonus",
+    noPlayer: "No player",
+    expressSummary: "European Express",
+    summary: "Summary",
+    statusReady: "Ready to play",
+    statusTie: "Tie: {players}",
+    statusLeader: "{name} is leading",
+    routeLengthValue: "{count} {unit}",
+    trainSingular: "train",
+    trainFew: "trains",
+    trainMany: "trains",
+    pointValue: "{points} {unit}",
+    point: "point",
+    points: "points",
+    routeInput: "{color} routes with {count} trains",
+    ticketInput: "{color} destination ticket {number}: {status}",
+    stationInput: "{color} unused stations",
+    expressInput: "Give the 10-point European Express bonus to {name}",
+    playerDefault: "Player {number}"
+  }
+};
+let currentLanguage = "pl";
 let gameStatus;
+
+function translate(key, values = {}) {
+  return translations[currentLanguage][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+}
+
+function trainUnit(count) {
+  if (currentLanguage === "en") {
+    return translate(count === 1 ? "trainSingular" : "trainFew");
+  }
+  if (count === 1) {
+    return translate("trainSingular");
+  }
+  const lastDigit = count % 10;
+  const lastTwoDigits = count % 100;
+  return lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)
+    ? translate("trainFew")
+    : translate("trainMany");
+}
+
+function translatedColor(color) {
+  const key = `color${color[0].toUpperCase()}${color.slice(1)}`;
+  return translate(key);
+}
+
+function applyLanguage(language) {
+  if (language !== currentLanguage) {
+    colorColumns.forEach((column, index) => {
+      const nameInput = column.querySelector(".color-name");
+      const previousDefault = translate("playerDefault", { number: index + 1 });
+      if (nameInput.value === previousDefault) {
+        nameInput.value = translations[language].playerDefault.replace("{number}", index + 1);
+      }
+    });
+  }
+  currentLanguage = language;
+  document.documentElement.lang = language;
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    const values = {};
+    if (element.dataset.count) {
+      const count = Number(element.dataset.count);
+      values.count = count;
+      values.unit = trainUnit(count);
+    }
+    if (element.dataset.points) {
+      const points = Number(element.dataset.points);
+      values.points = points;
+      values.unit = points === 1 ? translate("point") : translate("points");
+    }
+    if (element.dataset.number) {
+      values.number = element.dataset.number;
+    }
+    element.textContent = translate(element.dataset.i18n, values);
+  });
+  document.title = translate("documentTitle");
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
+    element.setAttribute("aria-label", translate(element.dataset.i18nAriaLabel));
+  });
+  languageButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.language === language));
+  });
+  updateDynamicTranslations();
+  updateScores();
+}
+
+function updateDynamicTranslations() {
+  scoreRows.querySelectorAll("[data-aria-key]").forEach((element) => {
+    const values = {};
+    if (element.dataset.color) {
+      values.color = translatedColor(element.dataset.color);
+    }
+    if (element.dataset.routeLength) {
+      const count = Number(element.dataset.routeLength);
+      values.count = count;
+      values.unit = trainUnit(count);
+    }
+    if (element.dataset.ticketNumber) {
+      values.number = element.dataset.ticketNumber;
+    }
+    if (element.dataset.ticketStatus) {
+      values.status = translate(element.dataset.ticketStatus);
+    }
+    if (element.dataset.ariaKey === "expressInput") {
+      const index = colorColumns.findIndex((column) => column.dataset.color === element.dataset.color);
+      values.name = colorColumns[index].querySelector(".color-name").value.trim()
+        || translate("playerDefault", { number: index + 1 });
+    }
+    element.setAttribute("aria-label", translate(element.dataset.ariaKey, values));
+  });
+}
 
 function createCell(tag, text, className) {
   const cell = document.createElement(tag);
@@ -14,10 +209,16 @@ function createCell(tag, text, className) {
   return cell;
 }
 
-function appendSectionHeading(title) {
+function createTranslatedCell(tag, key, className) {
+  const cell = createCell(tag, translate(key), className);
+  cell.dataset.i18n = key;
+  return cell;
+}
+
+function appendSectionHeading(titleKey) {
   const row = document.createElement("tr");
   row.className = "section-row";
-  const heading = createCell("th", title);
+  const heading = createTranslatedCell("th", titleKey);
   heading.scope = "rowgroup";
   const spacer = document.createElement("td");
   spacer.colSpan = colorColumns.length * 2;
@@ -25,7 +226,7 @@ function appendSectionHeading(title) {
   scoreRows.append(row);
 }
 
-function createScoreInput(className, color, label, attributes = {}) {
+function createScoreInput(className, color, ariaKey, attributes = {}) {
   const input = document.createElement("input");
   input.type = "number";
   input.min = "0";
@@ -34,20 +235,21 @@ function createScoreInput(className, color, label, attributes = {}) {
   input.inputMode = "numeric";
   input.className = className;
   input.dataset.color = color;
+  input.dataset.ariaKey = ariaKey;
   Object.entries(attributes).forEach(([key, value]) => {
     input.dataset[key] = value;
   });
-  input.setAttribute("aria-label", label);
   return input;
 }
 
-function appendSummaryRow(title, outputClass) {
+function appendSummaryRow(titleKey, outputClass) {
   const row = document.createElement("tr");
   row.className = "summary-row";
-  const heading = createCell("th", title);
+  const heading = document.createElement("th");
   heading.scope = "row";
+  heading.append(createTranslatedCell("span", titleKey));
 
-  if (title === "Summary") {
+  if (titleKey === "summary") {
     gameStatus = document.createElement("small");
     gameStatus.id = "game-status";
     gameStatus.setAttribute("aria-live", "polite");
@@ -67,14 +269,13 @@ function appendSummaryRow(title, outputClass) {
   scoreRows.append(row);
 }
 
-function appendSingleInputRow(title, inputClass, ariaLabel, note = "") {
+function appendSingleInputRow(titleKey, inputClass, ariaKey, noteKey = "") {
   const row = document.createElement("tr");
-  const heading = createCell("th", title);
+  const heading = document.createElement("th");
   heading.scope = "row";
-  if (note) {
-    const hint = document.createElement("small");
-    hint.textContent = note;
-    heading.append(hint);
+  heading.append(createTranslatedCell("span", titleKey));
+  if (noteKey) {
+    heading.append(createTranslatedCell("small", noteKey));
   }
   row.append(heading);
 
@@ -82,22 +283,24 @@ function appendSingleInputRow(title, inputClass, ariaLabel, note = "") {
     const cell = document.createElement("td");
     const color = column.dataset.color;
     cell.colSpan = 2;
-    cell.append(createScoreInput(inputClass, color, `${color} ${ariaLabel}`));
+    cell.append(createScoreInput(inputClass, color, ariaKey));
     row.append(cell);
   });
   scoreRows.append(row);
 }
 
 function buildScoreRows() {
-  appendSectionHeading("Route Length");
+  appendSectionHeading("routeLengthSection");
   routeLengths.forEach((length) => {
     const row = document.createElement("tr");
     const heading = document.createElement("th");
     const points = document.createElement("small");
     heading.scope = "row";
-    heading.append(document.createTextNode(`${length} train${length === 1 ? "" : "s"}`));
-    points.textContent = `${routePointsByLength[length]} points`;
-    heading.append(points);
+    const lengthLabel = createTranslatedCell("span", "routeLengthValue");
+    lengthLabel.dataset.count = length;
+    points.dataset.i18n = "pointValue";
+    points.dataset.points = routePointsByLength[length];
+    heading.append(lengthLabel, points);
     row.append(heading);
 
     colorColumns.forEach((column) => {
@@ -105,7 +308,7 @@ function buildScoreRows() {
       const input = createScoreInput(
         "route-count",
         column.dataset.color,
-        `${column.dataset.color} routes with ${length} trains`,
+        "routeInput",
         { routeLength: String(length) }
       );
       cell.colSpan = 2;
@@ -114,42 +317,45 @@ function buildScoreRows() {
     });
     scoreRows.append(row);
   });
-  appendSummaryRow("Route Length", "route-summary-value");
+  appendSummaryRow("routeLengthSummary", "route-summary-value");
 
-  appendSectionHeading("Routes");
+  appendSectionHeading("routesSection");
   const subheader = document.createElement("tr");
   subheader.className = "route-subheader";
   subheader.append(document.createElement("th"));
   colorColumns.forEach(() => {
-    subheader.append(createCell("th", "Completed"), createCell("th", "Incomplete"));
+    subheader.append(createTranslatedCell("th", "completed"), createTranslatedCell("th", "incomplete"));
   });
   scoreRows.append(subheader);
 
   for (let ticketNumber = 1; ticketNumber <= 6; ticketNumber += 1) {
     const row = document.createElement("tr");
-    const heading = createCell("th", `Destination ticket ${ticketNumber}`);
+    const heading = createTranslatedCell("th", "destinationTicket");
+    heading.dataset.number = ticketNumber;
     heading.scope = "row";
     row.append(heading);
     colorColumns.forEach((column) => {
       const color = column.dataset.color;
       ["completed", "incomplete"].forEach((status) => {
         const cell = document.createElement("td");
-        const label = `${color} destination ticket ${ticketNumber}: ${status}`;
-        cell.append(createScoreInput("ticket-points", color, label, { ticketStatus: status }));
+        cell.append(createScoreInput("ticket-points", color, "ticketInput", {
+          ticketNumber: String(ticketNumber),
+          ticketStatus: status
+        }));
         row.append(cell);
       });
     });
     scoreRows.append(row);
   }
-  appendSummaryRow("Routes", "ticket-summary-value");
+  appendSummaryRow("routesSummary", "ticket-summary-value");
 
-  appendSectionHeading("Stations");
-  appendSingleInputRow("Unused stations", "station-count", "unused stations", "4 points each");
-  appendSummaryRow("Stations", "station-summary-value");
+  appendSectionHeading("stationsSection");
+  appendSingleInputRow("unusedStations", "station-count", "stationInput", "stationsEach");
+  appendSummaryRow("stationsSummary", "station-summary-value");
 
-  appendSectionHeading("European Express");
+  appendSectionHeading("europeanExpressSection");
   const expressRow = document.createElement("tr");
-  const expressHeading = createCell("th", "10-point bonus");
+  const expressHeading = createTranslatedCell("th", "expressBonus");
   expressHeading.scope = "row";
   const noneLabel = document.createElement("label");
   noneLabel.className = "express-choice-label";
@@ -159,14 +365,13 @@ function buildScoreRows() {
   noneChoice.value = "none";
   noneChoice.checked = true;
   noneChoice.className = "express-choice";
-  noneLabel.append(noneChoice, document.createTextNode("No player"));
+  noneLabel.append(noneChoice, createTranslatedCell("span", "noPlayer"));
   expressHeading.append(noneLabel);
   expressRow.append(expressHeading);
 
   colorColumns.forEach((column) => {
     const cell = document.createElement("td");
     const color = column.dataset.color;
-    const name = column.querySelector(".color-name").value.trim() || "player";
     const label = document.createElement("label");
     const choice = document.createElement("input");
     cell.colSpan = 2;
@@ -175,22 +380,24 @@ function buildScoreRows() {
     choice.name = "european-express";
     choice.value = color;
     choice.className = "express-choice";
-    choice.setAttribute("aria-label", `Give the 10-point European Express bonus to ${name}`);
+    choice.dataset.color = color;
+    choice.dataset.ariaKey = "expressInput";
     label.append(choice, document.createTextNode("+10"));
     cell.append(label);
     expressRow.append(cell);
   });
   scoreRows.append(expressRow);
-  appendSummaryRow("European Express", "express-summary-value");
+  appendSummaryRow("expressSummary", "express-summary-value");
 
-  appendSummaryRow("Summary", "player-summary-value");
+  appendSummaryRow("summary", "player-summary-value");
 }
 
 function updateScores() {
   const totals = [];
   const expressColor = scoreRows.querySelector('input[name="european-express"]:checked')?.value;
+  updateDynamicTranslations();
 
-  colorColumns.forEach((column, index) => {
+  colorColumns.forEach((column) => {
     const color = column.dataset.color;
     const routePoints = [...scoreRows.querySelectorAll(`.route-count[data-color="${color}"]`)].reduce((total, input) => {
       const count = input.valueAsNumber;
@@ -217,29 +424,29 @@ function updateScores() {
     scoreRows.querySelector(`.express-summary-value[data-color="${color}"]`).textContent = expressPoints;
     scoreRows.querySelector(`.player-summary-value[data-color="${color}"]`).textContent = totalPoints;
     totals.push(totalPoints);
-
-    const playerName = column.querySelector(".color-name").value.trim() || `Player ${index + 1}`;
-    const expressChoice = scoreRows.querySelector(`.express-choice[value="${color}"]`);
-    expressChoice.setAttribute("aria-label", `Give the 10-point European Express bonus to ${playerName}`);
   });
 
   const maxScore = Math.max(...totals);
   const leaders = totals
-    .map((score, index) => ({ score, name: colorColumns[index].querySelector(".color-name").value.trim() || `Player ${index + 1}` }))
+    .map((score, index) => ({
+      score,
+      name: colorColumns[index].querySelector(".color-name").value.trim()
+        || translate("playerDefault", { number: index + 1 })
+    }))
     .filter((player) => player.score === maxScore);
 
   if (maxScore === 0) {
-    gameStatus.textContent = "Ready to play";
+    gameStatus.textContent = translate("statusReady");
   } else if (leaders.length > 1) {
-    gameStatus.textContent = `Tie: ${leaders.map((player) => player.name).join(", ")}`;
+    gameStatus.textContent = translate("statusTie", { players: leaders.map((player) => player.name).join(", ") });
   } else {
-    gameStatus.textContent = `${leaders[0].name} is leading`;
+    gameStatus.textContent = translate("statusLeader", { name: leaders[0].name });
   }
 }
 
 function resetGame() {
   colorColumns.forEach((column, index) => {
-    column.querySelector(".color-name").value = `Player ${index + 1}`;
+    column.querySelector(".color-name").value = translate("playerDefault", { number: index + 1 });
   });
   scoreRows.querySelectorAll(".route-count, .ticket-points, .station-count").forEach((input) => {
     input.value = "0";
@@ -254,7 +461,10 @@ colorColumns.forEach((column) => {
 });
 
 gameStatus = document.querySelector("#game-status");
+languageButtons.forEach((button) => {
+  button.addEventListener("click", () => applyLanguage(button.dataset.language));
+});
 scoreRows.addEventListener("input", updateScores);
 scoreRows.addEventListener("change", updateScores);
 resetButton.addEventListener("click", resetGame);
-updateScores();
+applyLanguage(currentLanguage);

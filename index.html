@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f4efe5">
-    <title>Ticket to Ride Scoreboard</title>
+    <title data-i18n="documentTitle">Ticket to Ride — Tablica wyników</title>
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
   </head>
@@ -12,55 +12,61 @@
     <main class="scoreboard">
       <header class="page-header">
         <div>
-          <p class="eyebrow">GAME NIGHT</p>
-          <h1>Ticket to Ride <span>Scoreboard</span></h1>
-          <p class="intro">Keep track of the journey. Add each player's points as you play.</p>
+          <p class="eyebrow" data-i18n="gameNight">WIECZÓR GIER</p>
+          <h1><span data-i18n="gameTitle">Wsiąść do pociągu</span> <span data-i18n="scoreboard">Tablica wyników</span></h1>
+          <p class="intro" data-i18n="intro">Śledź przebieg gry. Wpisuj punkty każdego gracza.</p>
         </div>
-        <button class="reset-button" id="reset-button" type="button">Reset game</button>
+        <div class="header-actions">
+          <div class="language-switcher" role="group" aria-label="Wybór języka" data-i18n-aria-label="languageSelector">
+            <button class="language-button" type="button" data-language="pl" aria-label="Polski" title="Polski" aria-pressed="true"><span aria-hidden="true">🇵🇱</span></button>
+            <button class="language-button" type="button" data-language="en" aria-label="English" title="English" aria-pressed="false"><span aria-hidden="true">🇬🇧</span></button>
+          </div>
+          <button class="reset-button" id="reset-button" type="button" data-i18n="resetGame">Resetuj grę</button>
+        </div>
       </header>
 
       <section class="route-tracker" aria-labelledby="route-tracker-title">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">ROUTE SCORECARD</p>
-            <h2 id="route-tracker-title">Routes by train color</h2>
+            <p class="eyebrow" data-i18n="routeEyebrow">PUNKTACJA TRAS</p>
+            <h2 id="route-tracker-title" data-i18n="routeTitle">Trasy według koloru pociągu</h2>
           </div>
-          <p>Track route points, destination tickets and stations for all six players.</p>
+          <p data-i18n="routeIntro">Prowadź punktację tras, biletów docelowych i dworców dla sześciu graczy.</p>
         </div>
         <div class="table-scroll">
           <table class="route-table">
             <thead>
               <tr>
-                <th class="length-heading" scope="col">Route<br>length</th>
+                <th class="length-heading" scope="col"><span data-i18n="routeLengthHeader">Długość trasy</span></th>
                 <th class="color-heading" data-color="yellow" colspan="2" scope="colgroup">
                   <svg class="train-illustration train-yellow" viewBox="0 0 96 56" aria-hidden="true"><path d="M8 17a5 5 0 0 1 5-5h46c8 0 14 6 16 14h7l8 12v8H8z" fill="currentColor"/><path d="M19 19h14v10H19zm27 0h10v10H46z" fill="#fffdf8" opacity=".85"/><path d="M8 36h78v6H8z" fill="#34383d"/><circle cx="25" cy="45" r="6" fill="#34383d"/><circle cx="42" cy="45" r="6" fill="#34383d"/><circle cx="68" cy="45" r="6" fill="#34383d"/><path d="M13 52h74" stroke="#a39a8a" stroke-width="2" stroke-linecap="round"/></svg>
-                  <span class="train-color-name">Yellow</span>
-                  <label class="color-name-field"><span>Player name</span><input class="color-name" type="text" value="Player 1" maxlength="24" autocomplete="off"></label>
+                  <span class="train-color-name" data-i18n="colorYellow">Żółty</span>
+                  <label class="color-name-field"><span data-i18n="playerName">Imię gracza</span><input class="color-name" type="text" value="Gracz 1" maxlength="24" autocomplete="off"></label>
                 </th>
                 <th class="color-heading" data-color="blue" colspan="2" scope="colgroup">
                   <svg class="train-illustration train-blue" viewBox="0 0 96 56" aria-hidden="true"><path d="M8 17a5 5 0 0 1 5-5h46c8 0 14 6 16 14h7l8 12v8H8z" fill="currentColor"/><path d="M19 19h14v10H19zm27 0h10v10H46z" fill="#fffdf8" opacity=".85"/><path d="M8 36h78v6H8z" fill="#34383d"/><circle cx="25" cy="45" r="6" fill="#34383d"/><circle cx="42" cy="45" r="6" fill="#34383d"/><circle cx="68" cy="45" r="6" fill="#34383d"/><path d="M13 52h74" stroke="#a39a8a" stroke-width="2" stroke-linecap="round"/></svg>
-                  <span class="train-color-name">Blue</span>
-                  <label class="color-name-field"><span>Player name</span><input class="color-name" type="text" value="Player 2" maxlength="24" autocomplete="off"></label>
+                  <span class="train-color-name" data-i18n="colorBlue">Niebieski</span>
+                  <label class="color-name-field"><span data-i18n="playerName">Imię gracza</span><input class="color-name" type="text" value="Gracz 2" maxlength="24" autocomplete="off"></label>
                 </th>
                 <th class="color-heading" data-color="black" colspan="2" scope="colgroup">
                   <svg class="train-illustration train-black" viewBox="0 0 96 56" aria-hidden="true"><path d="M8 17a5 5 0 0 1 5-5h46c8 0 14 6 16 14h7l8 12v8H8z" fill="currentColor"/><path d="M19 19h14v10H19zm27 0h10v10H46z" fill="#fffdf8" opacity=".85"/><path d="M8 36h78v6H8z" fill="#34383d"/><circle cx="25" cy="45" r="6" fill="#34383d"/><circle cx="42" cy="45" r="6" fill="#34383d"/><circle cx="68" cy="45" r="6" fill="#34383d"/><path d="M13 52h74" stroke="#a39a8a" stroke-width="2" stroke-linecap="round"/></svg>
-                  <span class="train-color-name">Black</span>
-                  <label class="color-name-field"><span>Player name</span><input class="color-name" type="text" value="Player 3" maxlength="24" autocomplete="off"></label>
+                  <span class="train-color-name" data-i18n="colorBlack">Czarny</span>
+                  <label class="color-name-field"><span data-i18n="playerName">Imię gracza</span><input class="color-name" type="text" value="Gracz 3" maxlength="24" autocomplete="off"></label>
                 </th>
                 <th class="color-heading" data-color="red" colspan="2" scope="colgroup">
                   <svg class="train-illustration train-red" viewBox="0 0 96 56" aria-hidden="true"><path d="M8 17a5 5 0 0 1 5-5h46c8 0 14 6 16 14h7l8 12v8H8z" fill="currentColor"/><path d="M19 19h14v10H19zm27 0h10v10H46z" fill="#fffdf8" opacity=".85"/><path d="M8 36h78v6H8z" fill="#34383d"/><circle cx="25" cy="45" r="6" fill="#34383d"/><circle cx="42" cy="45" r="6" fill="#34383d"/><circle cx="68" cy="45" r="6" fill="#34383d"/><path d="M13 52h74" stroke="#a39a8a" stroke-width="2" stroke-linecap="round"/></svg>
-                  <span class="train-color-name">Red</span>
-                  <label class="color-name-field"><span>Player name</span><input class="color-name" type="text" value="Player 4" maxlength="24" autocomplete="off"></label>
+                  <span class="train-color-name" data-i18n="colorRed">Czerwony</span>
+                  <label class="color-name-field"><span data-i18n="playerName">Imię gracza</span><input class="color-name" type="text" value="Gracz 4" maxlength="24" autocomplete="off"></label>
                 </th>
                 <th class="color-heading" data-color="green" colspan="2" scope="colgroup">
                   <svg class="train-illustration train-green" viewBox="0 0 96 56" aria-hidden="true"><path d="M8 17a5 5 0 0 1 5-5h46c8 0 14 6 16 14h7l8 12v8H8z" fill="currentColor"/><path d="M19 19h14v10H19zm27 0h10v10H46z" fill="#fffdf8" opacity=".85"/><path d="M8 36h78v6H8z" fill="#34383d"/><circle cx="25" cy="45" r="6" fill="#34383d"/><circle cx="42" cy="45" r="6" fill="#34383d"/><circle cx="68" cy="45" r="6" fill="#34383d"/><path d="M13 52h74" stroke="#a39a8a" stroke-width="2" stroke-linecap="round"/></svg>
-                  <span class="train-color-name">Green</span>
-                  <label class="color-name-field"><span>Player name</span><input class="color-name" type="text" value="Player 5" maxlength="24" autocomplete="off"></label>
+                  <span class="train-color-name" data-i18n="colorGreen">Zielony</span>
+                  <label class="color-name-field"><span data-i18n="playerName">Imię gracza</span><input class="color-name" type="text" value="Gracz 5" maxlength="24" autocomplete="off"></label>
                 </th>
                 <th class="color-heading" data-color="pink" colspan="2" scope="colgroup">
                   <svg class="train-illustration train-pink" viewBox="0 0 96 56" aria-hidden="true"><path d="M8 17a5 5 0 0 1 5-5h46c8 0 14 6 16 14h7l8 12v8H8z" fill="currentColor"/><path d="M19 19h14v10H19zm27 0h10v10H46z" fill="#fffdf8" opacity=".85"/><path d="M8 36h78v6H8z" fill="#34383d"/><circle cx="25" cy="45" r="6" fill="#34383d"/><circle cx="42" cy="45" r="6" fill="#34383d"/><circle cx="68" cy="45" r="6" fill="#34383d"/><path d="M13 52h74" stroke="#a39a8a" stroke-width="2" stroke-linecap="round"/></svg>
-                  <span class="train-color-name">Pink</span>
-                  <label class="color-name-field"><span>Player name</span><input class="color-name" type="text" value="Player 6" maxlength="24" autocomplete="off"></label>
+                  <span class="train-color-name" data-i18n="colorPink">Różowy</span>
+                  <label class="color-name-field"><span data-i18n="playerName">Imię gracza</span><input class="color-name" type="text" value="Gracz 6" maxlength="24" autocomplete="off"></label>
                 </th>
               </tr>
             </thead>
