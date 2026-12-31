@@ -1,7 +1,13 @@
-const colorColumns = [...document.querySelectorAll(".color-heading")];
+const allColorColumns = [...document.querySelectorAll(".color-heading")];
+let colorColumns = allColorColumns;
 const scoreRows = document.querySelector("#score-rows");
 const resetButton = document.querySelector("#reset-button");
 const languageButtons = [...document.querySelectorAll(".language-button")];
+const setupForm = document.querySelector("#player-setup-form");
+const playerOptions = document.querySelector("#player-options");
+const setupError = document.querySelector("#setup-error");
+const setupSection = document.querySelector("#player-setup");
+const routeTracker = document.querySelector("#route-tracker");
 const routeLengths = [1, 2, 3, 4, 6, 8];
 const routePointsByLength = [0, 1, 2, 4, 7, 10, 15, 18, 21];
 const translations = {
@@ -12,10 +18,15 @@ const translations = {
     scoreboard: "Tablica wyników",
     intro: "Śledź przebieg gry. Wpisuj punkty każdego gracza.",
     resetGame: "Resetuj grę",
+    setupEyebrow: "NOWA GRA",
+    setupTitle: "Wybierz graczy i kolory",
+    setupIntro: "Zaznacz kolory graczy i wpisz ich imiona. Wybierz co najmniej dwóch graczy.",
+    setupError: "Wybierz co najmniej dwóch graczy.",
+    startGame: "Rozpocznij grę",
     languageSelector: "Wybór języka",
     routeEyebrow: "PUNKTACJA TRAS",
     routeTitle: "Trasy według koloru pociągu",
-    routeIntro: "Prowadź punktację tras, biletów docelowych i dworców dla sześciu graczy.",
+    routeIntro: "Prowadź punktację tras, biletów docelowych i dworców wybranych graczy.",
     routeLengthHeader: "Długość trasy",
     playerName: "Imię gracza",
     colorYellow: "Żółty",
@@ -63,10 +74,15 @@ const translations = {
     scoreboard: "Scoreboard",
     intro: "Keep track of the journey. Add each player's points as you play.",
     resetGame: "Reset game",
+    setupEyebrow: "NEW GAME",
+    setupTitle: "Choose players and colors",
+    setupIntro: "Select each player's color and enter their name. Choose at least two players.",
+    setupError: "Choose at least two players.",
+    startGame: "Start game",
     languageSelector: "Choose language",
     routeEyebrow: "ROUTE SCORECARD",
     routeTitle: "Routes by train color",
-    routeIntro: "Track route points, destination tickets and stations for all six players.",
+    routeIntro: "Track route points, destination tickets and stations for the selected players.",
     routeLengthHeader: "Route length",
     playerName: "Player name",
     colorYellow: "Yellow",
@@ -110,6 +126,7 @@ const translations = {
 };
 let currentLanguage = "pl";
 let gameStatus;
+let gameStarted = false;
 
 function translate(key, values = {}) {
   return translations[currentLanguage][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
@@ -134,14 +151,66 @@ function translatedColor(color) {
   return translate(key);
 }
 
+function buildPlayerSetup() {
+  allColorColumns.forEach((column, index) => {
+    const color = column.dataset.color;
+    const colorKey = `color${color[0].toUpperCase()}${color.slice(1)}`;
+    const option = document.createElement("div");
+    option.className = "player-option";
+
+    const colorChoice = document.createElement("label");
+    colorChoice.className = "player-color-choice";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "player-color-checkbox";
+    checkbox.dataset.color = color;
+    const train = column.querySelector(".train-illustration").cloneNode(true);
+    const colorLabel = document.createElement("span");
+    colorLabel.className = "setup-color-name";
+    colorLabel.dataset.i18n = colorKey;
+    colorLabel.textContent = translate(colorKey);
+    colorChoice.append(checkbox, train, colorLabel);
+
+    const nameLabel = document.createElement("label");
+    nameLabel.className = "setup-name-field";
+    const nameLabelText = document.createElement("span");
+    nameLabelText.dataset.i18n = "playerName";
+    nameLabelText.textContent = translate("playerName");
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.className = "setup-player-name";
+    nameInput.dataset.playerIndex = String(index);
+    nameInput.value = translate("playerDefault", { number: index + 1 });
+    nameInput.maxLength = 24;
+    nameInput.autocomplete = "off";
+    nameInput.disabled = true;
+    nameLabel.append(nameLabelText, nameInput);
+
+    checkbox.addEventListener("change", () => {
+      nameInput.disabled = !checkbox.checked;
+      if (playerOptions.querySelectorAll(".player-color-checkbox:checked").length >= 2) {
+        setupError.hidden = true;
+      }
+    });
+
+    option.append(colorChoice, nameLabel);
+    playerOptions.append(option);
+  });
+}
+
 function applyLanguage(language) {
   if (language !== currentLanguage) {
-    colorColumns.forEach((column, index) => {
-      const nameInput = column.querySelector(".color-name");
+    allColorColumns.forEach((column, index) => {
       const previousDefault = translate("playerDefault", { number: index + 1 });
-      if (nameInput.value === previousDefault) {
-        nameInput.value = translations[language].playerDefault.replace("{number}", index + 1);
-      }
+      const nextDefault = translations[language].playerDefault.replace("{number}", index + 1);
+      [
+        column.querySelector(".color-name"),
+        playerOptions.querySelector(`.setup-player-name[data-player-index="${index}"]`)
+      ].forEach((nameInput) => {
+        if (nameInput.value === previousDefault) {
+          nameInput.value = nextDefault;
+        }
+      });
     });
   }
   currentLanguage = language;
@@ -170,8 +239,10 @@ function applyLanguage(language) {
   languageButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.language === language));
   });
-  updateDynamicTranslations();
-  updateScores();
+  if (gameStarted) {
+    updateDynamicTranslations();
+    updateScores();
+  }
 }
 
 function updateDynamicTranslations() {
@@ -463,8 +534,47 @@ function updateScores() {
   }
 }
 
+function startGame(event) {
+  event.preventDefault();
+  const selectedColors = new Set(
+    [...playerOptions.querySelectorAll(".player-color-checkbox:checked")]
+      .map((checkbox) => checkbox.dataset.color)
+  );
+  if (selectedColors.size < 2) {
+    setupError.hidden = false;
+    playerOptions.querySelector(".player-color-checkbox").focus();
+    return;
+  }
+
+  colorColumns = allColorColumns.filter((column) => selectedColors.has(column.dataset.color));
+  routeTracker.style.setProperty("--player-count", String(colorColumns.length));
+  allColorColumns.forEach((column, index) => {
+    const selected = selectedColors.has(column.dataset.color);
+    column.hidden = !selected;
+    if (selected) {
+      const setupName = playerOptions.querySelector(`.setup-player-name[data-player-index="${index}"]`);
+      column.querySelector(".color-name").value = setupName.value.trim()
+        || translate("playerDefault", { number: index + 1 });
+    }
+  });
+
+  setupSection.hidden = true;
+  routeTracker.hidden = false;
+  resetButton.hidden = false;
+  gameStarted = true;
+  buildScoreRows();
+  colorColumns.forEach((column) => {
+    column.querySelector(".color-name").addEventListener("input", updateScores);
+  });
+  gameStatus = document.querySelector("#game-status");
+  scoreRows.addEventListener("input", updateScores);
+  scoreRows.addEventListener("change", updateScores);
+  applyLanguage(currentLanguage);
+}
+
 function resetGame() {
-  colorColumns.forEach((column, index) => {
+  colorColumns.forEach((column) => {
+    const index = allColorColumns.indexOf(column);
     column.querySelector(".color-name").value = translate("playerDefault", { number: index + 1 });
   });
   scoreRows.querySelectorAll(".route-count, .ticket-points, .station-count").forEach((input) => {
@@ -474,16 +584,10 @@ function resetGame() {
   updateScores();
 }
 
-buildScoreRows();
-colorColumns.forEach((column) => {
-  column.querySelector(".color-name").addEventListener("input", updateScores);
-});
-
-gameStatus = document.querySelector("#game-status");
+buildPlayerSetup();
+setupForm.addEventListener("submit", startGame);
 languageButtons.forEach((button) => {
   button.addEventListener("click", () => applyLanguage(button.dataset.language));
 });
-scoreRows.addEventListener("input", updateScores);
-scoreRows.addEventListener("change", updateScores);
 resetButton.addEventListener("click", resetGame);
 applyLanguage(currentLanguage);

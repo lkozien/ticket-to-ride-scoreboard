@@ -123,6 +123,7 @@ h1 span {
   background: rgb(255 253 248 / 75%);
 }
 
+.player-setup,
 .route-tracker {
   margin-bottom: 28px;
   padding: 22px 24px 18px;
@@ -130,6 +131,107 @@ h1 span {
   border-radius: 12px;
   background: var(--paper);
   box-shadow: 0 4px 14px rgb(56 44 24 / 3%);
+}
+
+.route-tracker[hidden],
+.reset-button[hidden],
+.color-heading[hidden] {
+  display: none;
+}
+
+.player-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.player-option {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.player-color-choice {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.player-color-checkbox {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--red);
+}
+
+.player-color-choice .train-illustration {
+  flex: 0 0 auto;
+  width: 54px;
+  height: 34px;
+  margin: 0;
+}
+
+.setup-color-name {
+  min-width: 0;
+}
+
+.setup-name-field {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.setup-player-name {
+  width: 100%;
+  height: 34px;
+  margin-top: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 0.85rem;
+}
+
+.setup-player-name:disabled {
+  color: #989b95;
+  background: #f3f1ec;
+}
+
+.setup-player-name:focus {
+  border-color: #c68470;
+  outline: 2px solid rgb(182 86 64 / 13%);
+}
+
+.setup-error {
+  margin: 12px 0 0;
+  color: var(--red);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.start-button {
+  margin-top: 18px;
+  padding: 11px 18px;
+  border: 1px solid var(--red);
+  border-radius: 8px;
+  color: #fffdf8;
+  background: var(--red);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.start-button:hover {
+  background: #9f3f30;
 }
 
 .section-heading {
@@ -199,7 +301,7 @@ h1 span {
 }
 
 .color-heading {
-  width: calc((100% - 96px) / 6);
+  width: calc((100% - 96px) / var(--player-count, 6));
   min-width: 0;
   border-top: 3px solid var(--train-color);
 }
@@ -494,8 +596,42 @@ h1 span {
     font-size: 0.82rem;
   }
 
+  .player-setup,
   .route-tracker {
     padding: 14px 6px 8px;
+  }
+
+  .player-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .player-option {
+    padding: 8px 6px;
+  }
+
+  .player-color-choice {
+    gap: 4px;
+    font-size: 0.68rem;
+  }
+
+  .player-color-choice .train-illustration {
+    width: 38px;
+    height: 24px;
+  }
+
+  .setup-name-field {
+    font-size: 0.58rem;
+  }
+
+  .setup-player-name {
+    height: 29px;
+    padding: 0 4px;
+    font-size: 0.7rem;
+  }
+
+  .start-button {
+    width: 100%;
   }
 
   .section-heading {
@@ -509,7 +645,7 @@ h1 span {
   }
 
   .color-heading {
-    width: calc((100% - 54px) / 6);
+    width: calc((100% - 54px) / var(--player-count, 6));
     padding: 4px 1px !important;
   }
 

@@ -21,17 +21,32 @@
             <button class="language-button" type="button" data-language="pl" aria-label="Polski" title="Polski" aria-pressed="true"><span aria-hidden="true">🇵🇱</span></button>
             <button class="language-button" type="button" data-language="en" aria-label="English" title="English" aria-pressed="false"><span aria-hidden="true">🇬🇧</span></button>
           </div>
-          <button class="reset-button" id="reset-button" type="button" data-i18n="resetGame">Resetuj grę</button>
+          <button class="reset-button" id="reset-button" type="button" data-i18n="resetGame" hidden>Resetuj grę</button>
         </div>
       </header>
 
-      <section class="route-tracker" aria-labelledby="route-tracker-title">
+      <section class="player-setup" id="player-setup" aria-labelledby="setup-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" data-i18n="setupEyebrow">NOWA GRA</p>
+            <h2 id="setup-title" data-i18n="setupTitle">Wybierz graczy i kolory</h2>
+          </div>
+          <p data-i18n="setupIntro">Zaznacz kolory graczy i wpisz ich imiona. Wybierz co najmniej dwóch graczy.</p>
+        </div>
+        <form id="player-setup-form">
+          <div class="player-options" id="player-options"></div>
+          <p class="setup-error" id="setup-error" role="alert" data-i18n="setupError" hidden>Wybierz co najmniej dwóch graczy.</p>
+          <button class="start-button" type="submit" data-i18n="startGame">Rozpocznij grę</button>
+        </form>
+      </section>
+
+      <section class="route-tracker" id="route-tracker" aria-labelledby="route-tracker-title" hidden>
         <div class="section-heading">
           <div>
             <p class="eyebrow" data-i18n="routeEyebrow">PUNKTACJA TRAS</p>
             <h2 id="route-tracker-title" data-i18n="routeTitle">Trasy według koloru pociągu</h2>
           </div>
-          <p data-i18n="routeIntro">Prowadź punktację tras, biletów docelowych i dworców dla sześciu graczy.</p>
+          <p data-i18n="routeIntro">Prowadź punktację tras, biletów docelowych i dworców wybranych graczy.</p>
         </div>
         <div class="table-scroll">
           <table class="route-table">
